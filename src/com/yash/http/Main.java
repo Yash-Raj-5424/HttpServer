@@ -1,8 +1,15 @@
 package com.yash.http;
 
+import com.yash.http.model.HttpRequest;
+import com.yash.http.model.HttpResponse;
+import com.yash.http.model.HttpStatus;
+import com.yash.http.parser.HttpRequestParser;
+import com.yash.http.writer.HttpResponseWriter;
+
 import java.io.*;
 import java.net.ServerSocket;
 import java.net.Socket;
+import java.nio.charset.StandardCharsets;
 
 public class Main {
     public static void main(String[] args) throws IOException {
@@ -11,22 +18,19 @@ public class Main {
         System.out.println("Server started on 8080");
 
         while(true) {
-            Socket client = server.accept();    // a blocking call that waits for a client to connect
+            Socket client = server.accept();    // a blocking call - waits for a client to connect
             System.out.println("Client Connected");
 
-            BufferedReader reader = new BufferedReader(new InputStreamReader(client.getInputStream()));    // read the request from the client
-            String line;
-            while(!(line = reader.readLine()).isEmpty()) {    // read the request line by line until we reach a blank line
-                System.out.println(line);    // print the request to the console
-            }
+            BufferedReader reader = new BufferedReader(new InputStreamReader(client.getInputStream()));    // read req
+            HttpRequest request = HttpRequestParser.parse(reader);    // parse request
+            System.out.println(request);
 
-            OutputStream output = client.getOutputStream();    // write the response to the client
-            output.write("HTTP/1.1 200 OK\r\n".getBytes());    // write the status line
-            output.write("Content-Length: 13\r\n".getBytes());    // write the content length header
-            output.write("\r\n".getBytes());    // write a blank line to indicate the end of the headers
-            output.write("Hello World!".getBytes());    // write the response body
+            HttpResponse response = new HttpResponse(HttpStatus.OK);    // create response
+            response.setBody("Hello World");
 
-            output.flush();    // flush the output stream
+            OutputStream output = client.getOutputStream();
+            HttpResponseWriter.write(response, output);    // write response
+
             client.close();    // close the client socket
         }
 
