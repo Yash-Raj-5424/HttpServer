@@ -38,11 +38,11 @@ public class HttpRequest {
 
     @Override
     public String toString() {
-        return "HttpRequest {" +
+        return "HttpRequest {\n" +
                 "method='" + method + "\'\n" +
-                ", path='" + path + "\'\n" +
-                ", version='" + version + "\'\n" +
-                ", headers=" + headers +
-                '}';
+                "path='" + path + "\'\n" +
+                "version='" + version + "\'\n" +
+                "headers=" + headers +
+                "\n}";
     }
 }
